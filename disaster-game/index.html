@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natural Disasters Vocabulary Escape Room</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4d96ff, #9c88ff);
+            border-radius: 22px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .disaster-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            background-size: cover;
+            background-position: center;
+            transition: all 0.5s ease;
+            z-index: -1;
+        }
+
+        .earthquake { background: radial-gradient(circle, #8b4513 0%, #654321 100%); }
+        .volcano { background: radial-gradient(circle, #ff4500 0%, #8b0000 100%); }
+        .hurricane { background: radial-gradient(circle, #4169e1 0%, #191970 100%); }
+        .wildfire { background: radial-gradient(circle, #ff8c00 0%, #dc143c 100%); }
+        .flood { background: radial-gradient(circle, #00bfff 0%, #0066cc 100%); }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        .scenario {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            line-height: 1.6;
+        }
+
+        .question {
+            font-size: 1.4em;
+            margin: 25px 0;
+            font-weight: bold;
+            color: #ffd93d;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            animation: correctAnswer 0.6s ease-in-out;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes correctAnswer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress {
+            margin: 25px 0;
+            font-size: 1.2em;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #28a745, #20c997);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .message {
+            font-size: 1.2em;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: rgba(40, 167, 69, 0.2);
+            border: 2px solid #28a745;
+            color: #28a745;
+        }
+
+        .error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 2px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .next-btn, .restart-btn, .start-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .next-btn:hover, .restart-btn:hover, .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .final-screen {
+            text-align: center;
+        }
+
+        .trophy {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .intro {
+            text-align: center;
+        }
+
+        .intro p {
+            font-size: 1.2em;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .selection-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .selection-section h3 {
+            color: #ffd93d;
+            margin-bottom: 15px;
+        }
+
+        .word-count-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .count-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .count-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .count-btn.active {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .rules {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .rules h3 {
+            color: #ffd93d;
+            margin-bottom: 10px;
+        }
+
+        .rules ul {
+            list-style-position: inside;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .scenario, .question {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="disaster-bg" id="disasterBg"></div>
+        
+        <div id="introScreen" class="intro">
+            <h1>🌪️ VOCABULARY ESCAPE ROOM 🌋</h1>
+            <p>Natural disasters are striking around the world, and you're trapped in the emergency response center!</p>
+            <p>To escape each disaster zone, you must prove your knowledge of natural disaster vocabulary.</p>
+            
+            <div class="selection-section">
+                <h3>🎯 Choose Your Mission Difficulty:</h3>
+                <div class="word-count-buttons">
+                    <button class="count-btn" onclick="selectWordCount(5)">5 Words<br><small>Quick Escape</small></button>
+                    <button class="count-btn" onclick="selectWordCount(15)">15 Words<br><small>Standard Mission</small></button>
+                    <button class="count-btn" onclick="selectWordCount(25)">25 Words<br><small>Expert Challenge</small></button>
+                </div>
+            </div>
+            
+            <div class="rules">
+                <h3>🎯 How to Play:</h3>
+                <ul>
+                    <li>Face multiple natural disaster vocabulary scenarios</li>
+                    <li>Answer definition questions correctly to escape each room</li>
+                    <li>Get it wrong and face the consequences of the disaster!</li>
+                    <li>Complete all questions to become a Vocabulary Expert</li>
+                </ul>
+            </div>
+            
+            <button class="start-btn" id="startBtn" onclick="startGame()" disabled>🚀 START ESCAPE MISSION</button>
+        </div>
+
+        <div id="gameScreen" style="display: none;">
+            <h1 id="disasterTitle">Vocabulary Escape Room</h1>
+            
+            <div class="progress">
+                <div>Question <span id="currentRoom">1</span> of <span id="totalRooms">5</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="scenario" id="scenario"></div>
+            
+            <div class="question" id="question"></div>
+            
+            <div class="options" id="options"></div>
+            
+            <div id="message" class="message" style="display: none;"></div>
+            
+            <button id="nextBtn" class="next-btn" style="display: none;" onclick="nextQuestion()">Next Challenge →</button>
+        </div>
+
+        <div id="finalScreen" class="final-screen" style="display: none;">
+            <div class="trophy">🏆</div>
+            <h1>CONGRATULATIONS!</h1>
+            <p id="finalMessage"></p>
+            <div id="finalStats"></div>
+            <button class="restart-btn" onclick="restartGame()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const allVocabulary = [
+            { term: "Natural Disasters", definition: "Sudden, large-scale natural events causing damage or loss of life" },
+            { term: "Natural Hazards", definition: "Potentially dangerous natural processes or events" },
+            { term: "Environmental Degradation", definition: "Decline of environmental quality from harmful activities" },
+            { term: "Cascading Disaster", definition: "When one disaster triggers or intensifies others" },
+            { term: "Vulnerability", definition: "How susceptible people or environments are to harm" },
+            { term: "Geological Disasters", definition: "Disasters from processes within or on Earth, like earthquakes or volcanic eruptions" },
+            { term: "Earthquake", definition: "Sudden shaking of the ground due to fault movement in Earth's crust" },
+            { term: "Volcano", definition: "An opening in Earth's surface where molten rock, ash, and gases escape" },
+            { term: "Tsunami", definition: "Powerful ocean waves caused by underwater earthquakes or eruptions" },
+            { term: "Meteorological Disasters", definition: "Disasters caused by extreme weather events like storms or droughts" },
+            { term: "Hurricane", definition: "An intense tropical storm with strong winds and heavy rain" },
+            { term: "Tornado", definition: "A fast-spinning air column reaching from a thunderstorm to the ground" },
+            { term: "Flood", definition: "Overflow of water that submerges land" },
+            { term: "Drought", definition: "Prolonged lack of rainfall causing water shortages" },
+            { term: "Wildfire", definition: "Uncontrolled fire in forests or grasslands, often worsened by dry weather" },
+            { term: "Landslide", definition: "Sudden movement of rock, earth, or debris down a slope" },
+            { term: "Environmental Impact", definition: "The effect of an action, event, or policy on the environment" },
+            { term: "Habitat Loss", definition: "The destruction or alteration of the natural home for plants or animals" },
+            { term: "Soil Erosion", definition: "Loss of topsoil by wind, water, or human activity" },
+            { term: "Pollution", definition: "Introduction of harmful substances into air, water, or soil, affecting organisms and ecosystems" },
+            { term: "Deforestation", definition: "Removal of forests, leading to loss of biodiversity and increased carbon in the atmosphere" },
+            { term: "Desertification", definition: "Land degradation in dry areas resulting in loss of productivity and turning land into desert" },
+            { term: "Air Quality Degradation", definition: "Increasing pollution and harmful substances in the air, reducing air quality" },
+            { term: "Climate Change", definition: "Long-term changes in temperature and weather patterns, mainly due to human activity" }
+        ];
+
+        const disasters = [
+            {
+                name: "Earthquake Emergency",
+                bgClass: "earthquake",
+                emoji: "🌍",
+                scenario: "The ground is shaking violently! You're in the earthquake response center and need to unlock the emergency exit. The building is creaking and items are falling from shelves."
+            },
+            {
+                name: "Volcanic Eruption",
+                bgClass: "volcano", 
+                emoji: "🌋",
+                scenario: "Hot ash is falling from the sky and lava is approaching! You're trapped in a research station near an active volcano and need to reach the evacuation helicopter."
+            },
+            {
+                name: "Hurricane Chaos",
+                bgClass: "hurricane",
+                emoji: "🌪️", 
+                scenario: "Winds are howling at 150 mph and rain is flooding the streets! You're in the hurricane command center and must unlock the storm shelter before the eye wall hits."
+            },
+            {
+                name: "Wildfire Escape",
+                bgClass: "wildfire",
+                emoji: "🔥",
+                scenario: "Flames are racing toward your forest ranger station! Smoke is thick in the air and you can hear trees crackling. You need to unlock the fire-safe bunker immediately."
+            },
+            {
+                name: "Flash Flood Crisis",
+                bgClass: "flood",
+                emoji: "🌊",
+                scenario: "Water is rising rapidly around your emergency shelter! The river has burst its banks and you're surrounded. You need to unlock the roof access to signal for rescue."
+            }
+        ];
+
+        let selectedWordCount = 0;
+        let currentVocabulary = [];
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let gameStartTime;
+
+        function selectWordCount(count) {
+            selectedWordCount = count;
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to selected button
+            event.target.classList.add('active');
+            
+            // Enable start button
+            document.getElementById('startBtn').disabled = false;
+            
+            // Prepare vocabulary list
+            currentVocabulary = shuffleArray(allVocabulary).slice(0, count);
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame() {
+            if (selectedWordCount === 0) return;
+            
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            currentQuestion = 0;
+            correctAnswers = 0;
+            gameStartTime = new Date();
+            showQuestion();
+        }
+
+        function generateWrongAnswers(correctDef, correctTerm) {
+            const wrongAnswers = [];
+            const otherVocab = allVocabulary.filter(v => v.term !== correctTerm);
+            
+            // Get 3 random wrong definitions
+            const shuffled = shuffleArray(otherVocab);
+            for (let i = 0; i < 3 && i < shuffled.length; i++) {
+                wrongAnswers.push(shuffled[i].definition);
+            }
+            
+            return wrongAnswers;
+        }
+
+        function showQuestion() {
+            const vocab = currentVocabulary[currentQuestion];
+            const disaster = disasters[currentQuestion % disasters.length];
+            const bg = document.getElementById('disasterBg');
+            
+            // Update background
+            bg.className = 'disaster-bg ' + disaster.bgClass;
+            
+            // Update content
+            document.getElementById('disasterTitle').innerHTML = disaster.emoji + ' ' + disaster.name + ' ' + disaster.emoji;
+            document.getElementById('currentRoom').textContent = currentQuestion + 1;
+            document.getElementById('totalRooms').textContent = currentVocabulary.length;
+            document.getElementById('scenario').textContent = disaster.scenario;
+            document.getElementById('question').textContent = `To escape, you must define: What is "${vocab.term}"?`;
+            
+            // Update progress bar
+            const progress = ((currentQuestion) / currentVocabulary.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Generate options
+            const wrongAnswers = generateWrongAnswers(vocab.definition, vocab.term);
+            const allOptions = [vocab.definition, ...wrongAnswers];
+            const shuffledOptions = shuffleArray(allOptions);
+            const correctIndex = shuffledOptions.indexOf(vocab.definition);
+            
+            // Create options
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            shuffledOptions.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index, correctIndex, vocab.definition);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Hide message and next button
+            document.getElementById('message').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function selectAnswer(selectedIndex, correctIndex, correctDefinition) {
+            const options = document.querySelectorAll('.option');
+            const message = document.getElementById('message');
+            
+            // Disable all options
+            options.forEach(option => option.onclick = null);
+            
+            if (selectedIndex === correctIndex) {
+                // Correct answer
+                options[selectedIndex].classList.add('correct');
+                message.className = 'message success';
+                message.innerHTML = `✅ Correct! ${correctDefinition}<br><br>🚪 The door unlocks! You successfully escaped this disaster!`;
+                correctAnswers++;
+            } else {
+                // Wrong answer
+                options[selectedIndex].classList.add('incorrect');
+                options[correctIndex].classList.add('correct');
+                message.className = 'message error';
+                message.innerHTML = `❌ Wrong! The correct definition is: ${correctDefinition}<br><br>⚠️ You barely escaped, but now you know better for next time!`;
+            }
+            
+            message.style.display = 'block';
+            
+            // Show next button after delay
+            setTimeout(() => {
+                if (currentQuestion < currentVocabulary.length - 1) {
+                    document.getElementById('nextBtn').style.display = 'inline-block';
+                } else {
+                    setTimeout(showFinalScreen, 1500);
+                }
+            }, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function showFinalScreen() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('finalScreen').style.display = 'block';
+            
+            const gameTime = Math.round((new Date() - gameStartTime) / 1000);
+            const minutes = Math.floor(gameTime / 60);
+            const seconds = gameTime % 60;
+            
+            let title, message;
+            if (correctAnswers === currentVocabulary.length) {
+                title = "🎉 VOCABULARY MASTER! 🎉";
+                message = "Outstanding! You escaped ALL disasters on your first try! You're ready to lead any emergency response team!";
+            } else if (correctAnswers >= currentVocabulary.length * 0.8) {
+                title = "🌟 VOCABULARY HERO! 🌟";
+                message = "Great job! You escaped most disasters successfully. You'd be a valuable member of any rescue team!";
+            } else if (correctAnswers >= currentVocabulary.length * 0.6) {
+                title = "🚨 VOCABULARY SURVIVOR! 🚨";
+                message = "Good work! You survived the disaster scenarios. With more practice, you'll be an expert!";
+            } else {
+                title = "💪 KEEP LEARNING! 💪";
+                message = "You escaped alive, and that's what matters! Study up on natural disasters vocabulary and try again!";
+            }
+            
+            document.querySelector('#finalScreen h1').textContent = title;
+            document.getElementById('finalMessage').textContent = message;
+            document.getElementById('finalStats').innerHTML = `
+                <p><strong>Final Score:</strong> ${correctAnswers}/${currentVocabulary.length} vocabulary terms mastered</p>
+                <p><strong>Time:</strong> ${minutes}:${seconds.toString().padStart(2, '0')}</p>
+                <p><strong>Success Rate:</strong> ${Math.round((correctAnswers / currentVocabulary.length) * 100)}%</p>
+            `;
+        }
+
+        function restartGame() {
+            document.getElementById('finalScreen').style.display = 'none';
+            document.getElementById('introScreen').style.display = 'block';
+            
+            // Reset selections
+            selectedWordCount = 0;
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('startBtn').disabled = true;
+            
+            // Reset disaster background
+            document.getElementById('disasterBg').className = 'disaster-bg';
+        }
+    </script>
+</body>
+</html>
